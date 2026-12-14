@@ -17,6 +17,7 @@ import {
   hoyCanarias,
   rutaFestivosMunicipio,
 } from "@/lib/festivos";
+import { RUTA_CALENDARIO_ESCOLAR } from "@/lib/calendario-escolar";
 import { rutaMunicipioGasolineras } from "@/lib/gasolineras";
 import { MUNICIPIOS, getMunicipiosConPagina, nombreCorto } from "@/lib/municipios";
 
@@ -186,6 +187,10 @@ export default async function FestivosMunicipioPage({ params }: { params: Promis
             <p>{f.a}</p>
           </div>
         ))}
+        <p>
+          Si tienes hijos en el colegio, mira también el{" "}
+          <Link href={RUTA_CALENDARIO_ESCOLAR}>calendario escolar 2026-2027</Link>, con las vacaciones y los días sin clase.
+        </p>
         <p>
           También en {nombre}: <Link href={rutaMunicipioGasolineras(slug)}>gasolineras más baratas hoy</Link>
           {conNoticias && (

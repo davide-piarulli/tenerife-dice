@@ -17,12 +17,14 @@ const COLOR_TIPO: Record<TipoFestivo, string> = {
   canarias: "bg-ocean text-white",
   tenerife: "bg-gold text-volcanic",
   local: "bg-sunset text-white",
+  vacaciones: "bg-emerald-100 text-emerald-800",
 };
 
 const BADGE_TIPO: Record<TipoFestivo, string> = {
   canarias: "bg-ocean/10 text-ocean",
   tenerife: "bg-gold/20 text-volcanic",
   local: "bg-sunset/10 text-sunset-dark",
+  vacaciones: "bg-emerald-100 text-emerald-800",
 };
 
 export function BadgeTipo({ tipo }: { tipo: TipoFestivo }) {
@@ -67,21 +69,34 @@ export function TablaFestivos({ festivos, hoy }: { festivos: Festivo[]; hoy: str
   );
 }
 
-/** Twelve small month grids (Monday first) with the holidays coloured. */
-export function CalendarioFestivos({ festivos }: { festivos: Festivo[] }) {
+const PRIORIDAD: TipoFestivo[] = ["local", "tenerife", "canarias", "vacaciones"];
+
+/** Small month grids (Monday first) with the holidays coloured. By default the twelve months of ANIO. */
+export function CalendarioFestivos({
+  festivos,
+  meses = MESES.map((_, mes) => ({ anio: ANIO, mes })),
+}: {
+  festivos: Festivo[];
+  /** Months to draw (mes from 0 to 11). */
+  meses?: { anio: number; mes: number }[];
+}) {
+  const variosAnios = new Set(meses.map((x) => x.anio)).size > 1;
   const porFecha = new Map<string, Festivo[]>();
   for (const f of festivos) porFecha.set(f.fecha, [...(porFecha.get(f.fecha) ?? []), f]);
 
   return (
     <div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MESES.map((mes, m) => {
-          const primero = new Date(Date.UTC(ANIO, m, 1));
+        {meses.map(({ anio, mes: m }) => {
+          const primero = new Date(Date.UTC(anio, m, 1));
           const huecos = (primero.getUTCDay() + 6) % 7;
-          const dias = new Date(Date.UTC(ANIO, m + 1, 0)).getUTCDate();
+          const dias = new Date(Date.UTC(anio, m + 1, 0)).getUTCDate();
           return (
-            <div key={mes} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-              <h3 className="font-semibold capitalize text-volcanic">{mes}</h3>
+            <div key={`${anio}-${m}`} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+              <h3 className="font-semibold capitalize text-volcanic">
+                {MESES[m]}
+                {variosAnios && ` ${anio}`}
+              </h3>
               <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs">
                 {["L", "M", "X", "J", "V", "S", "D"].map((d) => (
                   <span key={d} className="font-semibold text-muted">
@@ -92,10 +107,10 @@ export function CalendarioFestivos({ festivos }: { festivos: Festivo[] }) {
                   <span key={`h${i}`} />
                 ))}
                 {Array.from({ length: dias }, (_, i) => {
-                  const iso = aIso(new Date(Date.UTC(ANIO, m, i + 1)));
+                  const iso = aIso(new Date(Date.UTC(anio, m, i + 1)));
                   const suyos = porFecha.get(iso);
                   const finde = aFecha(iso).getUTCDay() % 6 === 0;
-                  const tipo = suyos?.find((f) => f.tipo === "local")?.tipo ?? suyos?.[0]?.tipo;
+                  const tipo = PRIORIDAD.find((t) => suyos?.some((f) => f.tipo === t));
                   return (
                     <span
                       key={iso}
@@ -118,7 +133,8 @@ export function CalendarioFestivos({ festivos }: { festivos: Festivo[] }) {
           .filter((t) => festivos.some((f) => f.tipo === t))
           .map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded ${COLOR_TIPO[t]}`} /> Festivo {ETIQUETA_TIPO[t].toLowerCase()}
+              <span className={`inline-block h-3 w-3 rounded ${COLOR_TIPO[t]}`} />{" "}
+              {t === "vacaciones" ? ETIQUETA_TIPO[t] : `Festivo ${ETIQUETA_TIPO[t].toLowerCase()}`}
             </span>
           ))}
       </p>

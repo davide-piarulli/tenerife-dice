@@ -16,6 +16,7 @@ import {
   rutaFestivosMunicipio,
 } from "@/lib/festivos";
 import { MUNICIPIOS, ZONAS, nombreCorto } from "@/lib/municipios";
+import { RUTA_CALENDARIO_ESCOLAR } from "@/lib/calendario-escolar";
 import { getArticulosRelacionados, getServicio } from "@/lib/servicios";
 
 const servicio = getServicio("festivos-tenerife-2027")!;
@@ -178,6 +179,11 @@ export default async function FestivosPage() {
         <p>
           El resto de municipios no tiene el Martes de Carnaval como festivo. Las fechas de las galas y el Coso están en la{" "}
           <Link href="/servicios/carnaval-santa-cruz-tenerife-2027/">guía del Carnaval de Santa Cruz 2027</Link>.
+        </p>
+
+        <p>
+          Las vacaciones de los colegios y los días sin clase están en el{" "}
+          <Link href={RUTA_CALENDARIO_ESCOLAR}>calendario escolar 2026-2027</Link>.
         </p>
 
         <h2>Preguntas frecuentes</h2>

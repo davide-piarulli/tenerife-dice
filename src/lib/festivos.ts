@@ -24,7 +24,8 @@ export const FUENTES = {
   },
 };
 
-export type TipoFestivo = "canarias" | "tenerife" | "local";
+/** "vacaciones" is only used by the school calendar (school holidays are not public holidays). */
+export type TipoFestivo = "canarias" | "tenerife" | "local" | "vacaciones";
 
 export type Festivo = {
   /** YYYY-MM-DD */
@@ -37,6 +38,7 @@ export const ETIQUETA_TIPO: Record<TipoFestivo, string> = {
   canarias: "Toda Canarias",
   tenerife: "Toda Tenerife",
   local: "Local",
+  vacaciones: "Vacaciones escolares",
 };
 
 /** The 12 days that are holidays in every municipality of Tenerife. */

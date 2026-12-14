@@ -11,6 +11,7 @@ import {
   Compass,
   Fuel,
   Gift,
+  GraduationCap,
   Mountain,
   PartyPopper,
   Pill,
@@ -45,9 +46,11 @@ const ICONOS: Record<string, LucideIcon> = {
   "farmacias-de-guardia-tenerife": Pill,
   "gasolineras-baratas-tenerife": Fuel,
   "festivos-tenerife-2027": CalendarCheck,
+  "calendario-escolar-tenerife-2026-2027": GraduationCap,
 };
 
 const PLANIFICA = [
+  "calendario-escolar-tenerife-2026-2027",
   "navidad-tenerife-2026",
   "que-hacer-fin-de-semana-tenerife",
   "permiso-subir-teide",

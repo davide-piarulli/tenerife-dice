@@ -120,6 +120,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/servicios/calendario-escolar-tenerife-2026-2027/" className="hover:text-white">
+                  Calendario escolar
+                </Link>
+              </li>
+              <li>
                 <Link href="/servicios/carnaval-santa-cruz-tenerife-2027/" className="hover:text-white">
                   Carnaval 2027
                 </Link>

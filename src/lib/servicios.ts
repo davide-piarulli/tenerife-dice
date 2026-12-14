@@ -36,6 +36,14 @@ export const SERVICIOS: Servicio[] = [
       "Calendario laboral 2027 de Tenerife: los 12 festivos de toda la isla, las 2 fiestas locales de cada uno de los 31 municipios y los puentes del año, según el Boletín Oficial de Canarias.",
   },
   {
+    slug: "calendario-escolar-tenerife-2026-2027",
+    util: "Vacaciones de Navidad y Semana Santa, días sin clase y fin de curso.",
+    title: "Calendario escolar 2026-2027 en Tenerife: vacaciones, festivos y fin de curso",
+    short: "Calendario escolar",
+    description:
+      "Calendario escolar 2026-2027 en Tenerife y Canarias: vacaciones de Navidad (23 de diciembre al 8 de enero), Semana Santa, festivos sin clase en cada municipio y fin de curso por etapa, según el BOC.",
+  },
+  {
     slug: "navidad-tenerife-2026",
     util: "Encendidos de luces, mercadillos, belenes y Reyes.",
     title: "Navidad 2026 en Tenerife: luces, mercadillos, belenes y Cabalgata de Reyes",
@@ -157,6 +165,11 @@ const REGLAS_SERVICIO: { slug: string; patron: RegExp; texto: string }[] = [
     slug: "carnaval-santa-cruz-tenerife-2027",
     patron: /carnaval|murgas?\b|comparsas?\b|reina del carnaval/i,
     texto: "Fechas, programa y entradas del Carnaval de Santa Cruz de Tenerife 2027.",
+  },
+  {
+    slug: "calendario-escolar-tenerife-2026-2027",
+    patron: /calendario escolar|vacaciones (de navidad |de semana santa )?escolares|curso escolar|vuelta al cole|d[ií]as? (no )?lectivos?|fin de curso|inicio (del|de) curso/i,
+    texto: "Vacaciones, días sin clase y fin de curso: el calendario escolar 2026-2027 en Tenerife.",
   },
   {
     slug: "festivos-tenerife-2027",
