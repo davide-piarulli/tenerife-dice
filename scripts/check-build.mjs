@@ -24,6 +24,8 @@ for (const p of [
   "servicios/navidad-tenerife-2026/index.html",
   "servicios/empleo-publico-ayudas-tenerife/index.html",
   "servicios/farmacias-de-guardia-tenerife/index.html",
+  "servicios/gasolineras-baratas-tenerife/index.html",
+  "servicios/gasolineras-baratas-tenerife/la-laguna/index.html",
 ]) {
   if (!existe(p)) errores.push(`Falta ${p}`);
 }
@@ -57,6 +59,16 @@ try {
   if (conTurnos < 5) avisos.push(`Farmacias de guardia: solo ${conTurnos} zonas con turnos`);
 } catch {
   avisos.push("Sin datos de farmacias de guardia (src/data/guardias.json)");
+}
+
+// Soft: fuel prices come from the Ministry at build time (or the previous deploy's copy).
+try {
+  const p = JSON.parse(fs.readFileSync(path.join(OUT, "servicios/gasolineras-baratas-tenerife/precios.json"), "utf8"));
+  if ((p.gasolineras?.length ?? 0) < 100) avisos.push(`Gasolineras: solo ${p.gasolineras?.length ?? 0} con precios`);
+  else if (p.fecha && Date.now() - new Date(`${p.fecha}:00Z`).getTime() > 2 * 864e5)
+    avisos.push(`Gasolineras: precios del ${p.fecha}, más de dos días sin actualizar`);
+} catch {
+  avisos.push("No se pudo leer precios.json de gasolineras");
 }
 
 for (const a of avisos) console.log(`::warning::${a}`);

@@ -8,6 +8,7 @@ import {
   CloudSun,
   Briefcase,
   Compass,
+  Fuel,
   Gift,
   Mountain,
   PartyPopper,
@@ -18,6 +19,8 @@ import {
 import { AvisosResumen } from "@/components/AvisosResumen";
 import { getServicio, SERVICIOS } from "@/lib/servicios";
 import { getPlayas, resumir } from "@/lib/playas";
+import { getGasolineras, masBaratas, precioTxt } from "@/lib/gasolineras";
+import { MUNICIPIOS } from "@/lib/municipios";
 
 export const metadata: Metadata = {
   title: "Servicios útiles en Tenerife",
@@ -38,6 +41,7 @@ const ICONOS: Record<string, LucideIcon> = {
   "navidad-tenerife-2026": Gift,
   "empleo-publico-ayudas-tenerife": Briefcase,
   "farmacias-de-guardia-tenerife": Pill,
+  "gasolineras-baratas-tenerife": Fuel,
 };
 
 const PLANIFICA = [
@@ -82,6 +86,7 @@ function TarjetaHoy({
 
 export default async function ServiciosPage() {
   const resumen = resumir(await getPlayas());
+  const [gasolina] = masBaratas((await getGasolineras())?.gasolineras ?? [], "g95", 1);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -97,7 +102,7 @@ export default async function ServiciosPage() {
           </span>
           Hoy en Tenerife
         </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <TarjetaHoy slug="playas-tenerife-hoy" acento="bg-sky-100 text-sky-700">
             {resumen && resumen.mejores.length > 0 ? (
               <>
@@ -127,6 +132,19 @@ export default async function ServiciosPage() {
           </TarjetaHoy>
           <TarjetaHoy slug="farmacias-de-guardia-tenerife" acento="bg-emerald-100 text-emerald-700">
             <span className="text-ink/80">La farmacia de guardia de hoy en cada zona, con dirección y teléfono.</span>
+          </TarjetaHoy>
+          <TarjetaHoy slug="gasolineras-baratas-tenerife" acento="bg-orange-100 text-orange-700">
+            {gasolina ? (
+              <>
+                <span className="font-semibold text-volcanic">Gasolina 95 desde {precioTxt(gasolina.precios.g95)}</span>
+                <span className="mt-1 block text-ink/80">
+                  {gasolina.rotulo}, {MUNICIPIOS.find((m) => m.slug === gasolina.municipio)?.nombre}
+                </span>
+                <span className="mt-2 block text-xs text-muted">Precios del Ministerio, por municipio.</span>
+              </>
+            ) : (
+              <span className="text-ink/80">El precio de la gasolina y el diésel en cada gasolinera de la isla.</span>
+            )}
           </TarjetaHoy>
         </div>
       </section>

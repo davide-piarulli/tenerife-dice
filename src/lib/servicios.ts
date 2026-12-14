@@ -20,6 +20,14 @@ export const SERVICIOS: Servicio[] = [
       "Farmacias de guardia hoy en Tenerife por zonas: Santa Cruz, La Laguna, Adeje y Arona, Puerto de la Cruz, Icod, Candelaria y más, con dirección, teléfono y horario según los turnos oficiales.",
   },
   {
+    slug: "gasolineras-baratas-tenerife",
+    util: "Dónde está hoy la gasolina y el diésel más baratos, por municipio.",
+    title: "Gasolineras más baratas en Tenerife hoy: precio de la gasolina y el diésel",
+    short: "Gasolineras más baratas",
+    description:
+      "Las gasolineras más baratas de Tenerife hoy, municipio a municipio: precio de la gasolina 95, la 98 y el diésel en cada estación, con dirección y horario, según los datos oficiales del Ministerio.",
+  },
+  {
     slug: "navidad-tenerife-2026",
     util: "Encendidos de luces, mercadillos, belenes y Reyes.",
     title: "Navidad 2026 en Tenerife: luces, mercadillos, belenes y Cabalgata de Reyes",
@@ -121,6 +129,11 @@ const REGLAS_SERVICIO: { slug: string; patron: RegExp; texto: string }[] = [
     slug: "farmacias-de-guardia-tenerife",
     patron: /\bfarmacias?\b|farmacéutic|\bmedicamentos?\b|receta electrónica/i,
     texto: "Consulta la farmacia de guardia de hoy en tu zona de Tenerife, con dirección y teléfono.",
+  },
+  {
+    slug: "gasolineras-baratas-tenerife",
+    patron: /gasolineras?|\bgasolinas?\b|gasóleo|gasoil|\bdi[eé]sel\b|carburantes?|precios? del? (los )?combustibles?/i,
+    texto: "Consulta las gasolineras más baratas de Tenerife hoy, con el precio en cada municipio.",
   },
   {
     slug: "navidad-tenerife-2026",
