@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/ArticleCard";
 import { GuardiaZona } from "@/components/GuardiaZona";
 import { SITE } from "@/lib/constants";
-import { COF, getGuardias, type Area } from "@/lib/farmacias";
+import { AREAS, COF, getGuardias, rutaZona } from "@/lib/farmacias";
 import { diaGuardia, nombreFecha } from "@/lib/guardia-util";
 import { getArticulosRelacionados, getServicio } from "@/lib/servicios";
 
@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   alternates: { canonical: path },
   openGraph: { title: servicio.title, description: servicio.description, url: `${SITE.url}${path}` },
 };
-
-const AREAS: Area[] = ["Área metropolitana", "Sur", "Norte"];
 
 const FAQ = [
   {
@@ -45,7 +43,7 @@ const FAQ = [
 export default async function FarmaciasGuardiaPage() {
   const { zonas, generado } = getGuardias();
   const dia = diaGuardia();
-  const conDatos = zonas.filter((z) => z.turnos[dia] || z.fija);
+  const deGuardia = zonas.flatMap((z) => (z.fija ? [z.fija] : (z.turnos[dia] ?? [])).map((t) => ({ z, t })));
   const noticias = await getArticulosRelacionados(/farmacia|farmacéutic|medicamento|receta electrónica/i, 4);
 
   const jsonLd = [
@@ -53,8 +51,7 @@ export default async function FarmaciasGuardiaPage() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       name: `Farmacias de guardia en Tenerife · ${nombreFecha(dia)}`,
-      itemListElement: conDatos.map((z, i) => {
-        const t = z.fija ?? z.turnos[dia];
+      itemListElement: deGuardia.map(({ z, t }, i) => {
         return {
           "@type": "ListItem",
           position: i + 1,
@@ -96,8 +93,8 @@ export default async function FarmaciasGuardiaPage() {
 
       <nav aria-label="Zonas" className="mt-6 flex flex-wrap gap-2 text-sm">
         {AREAS.map((a) => (
-          <a key={a} href={`#${a.toLowerCase().normalize("NFD").replace(/[^a-z]+/g, "-")}`} className="rounded-full bg-white px-3 py-1.5 font-semibold text-volcanic shadow-sm ring-1 ring-black/5 hover:text-ocean">
-            {a}
+          <a key={a.slug} href={`#${a.slug}`} className="rounded-full bg-white px-3 py-1.5 font-semibold text-volcanic shadow-sm ring-1 ring-black/5 hover:text-ocean">
+            {a.titulo}
           </a>
         ))}
         <a href={COF.buscador} target="_blank" rel="noopener noreferrer" className="rounded-full bg-ocean px-3 py-1.5 font-semibold text-white shadow-sm hover:bg-ocean/90">
@@ -106,13 +103,18 @@ export default async function FarmaciasGuardiaPage() {
       </nav>
 
       {AREAS.map((a) => (
-        <section key={a} id={a.toLowerCase().normalize("NFD").replace(/[^a-z]+/g, "-")} className="mt-10 scroll-mt-24">
-          <h2 className="font-display text-2xl font-bold text-volcanic">{a}</h2>
+        <section key={a.slug} id={a.slug} className="mt-10 scroll-mt-24">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-2xl font-bold text-volcanic">{a.titulo}</h2>
+            <Link href={rutaZona(a.slug)} className="text-sm font-semibold text-ocean hover:underline">
+              Farmacias de guardia {a.en} →
+            </Link>
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {zonas
-              .filter((z) => z.area === a)
+              .filter((z) => z.area === a.area)
               .map((z) => (
-                <GuardiaZona key={z.clave} nombre={z.nombre} cubre={z.cubre} turnos={z.turnos} fija={z.fija} pdf={z.pdf} diaInicial={dia} />
+                <GuardiaZona key={z.clave} nombre={z.nombre} cubre={z.cubre} turnos={z.turnos} fija={z.fija} pdf={z.pdf} diaInicial={dia} href={rutaZona(z.slug)} />
               ))}
           </div>
         </section>

@@ -4,6 +4,7 @@ import { CATEGORIES, SITE } from "@/lib/constants";
 import { SERVICIOS } from "@/lib/servicios";
 import { AUTORES } from "@/lib/autores";
 import { getMunicipiosConPagina } from "@/lib/municipios";
+import { AREAS, ZONAS, rutaZona } from "@/lib/farmacias";
 
 export const dynamic = "force-static";
 
@@ -18,6 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE.url}/servicios/${s.slug}/`,
       changeFrequency: "hourly" as const,
       priority: 0.8,
+    })),
+    ...[...AREAS, ...ZONAS].map((z) => ({
+      url: `${SITE.url}${rutaZona(z.slug)}`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
     })),
     ...AUTORES.map((a) => ({ url: `${SITE.url}/autor/${a.slug}/`, changeFrequency: "weekly" as const, priority: 0.4 })),
     { url: `${SITE.url}/sobre-nosotros/`, changeFrequency: "monthly", priority: 0.3 },

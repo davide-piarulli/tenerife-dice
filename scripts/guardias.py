@@ -61,14 +61,16 @@ def descargar_pdf(zona, mes, anio):
     return get(f"{BASE}/wp-content/plugins/pdfjs-viewer-shortcode/pdfjs/web/{m.group(1)}", binary=True)
 
 
-def lineas(page):
+def lineas(doc):
+    """Líneas de texto de todas las páginas; la y de cada página se desplaza para que no se mezclen."""
     out = []
-    for b in page.get_text("dict")["blocks"]:
-        for l in b.get("lines", []):
-            t = " ".join("".join(s["text"] for s in l["spans"]).split())
-            if t:
-                x0, y0, x1, y1 = l["bbox"]
-                out.append({"x": x0, "y": y0, "t": t})
+    for n, page in enumerate(doc):
+        for b in page.get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = " ".join("".join(s["text"] for s in l["spans"]).split())
+                if t:
+                    x0, y0, x1, y1 = l["bbox"]
+                    out.append({"x": x0, "y": y0 + n * 10000, "t": t})
     return out
 
 
@@ -77,49 +79,124 @@ def limpiar_tel(t):
     return " ".join(m.groups()) if m else ""
 
 
+def es_tel(t):
+    return bool(re.fullmatch(r"\(?\d{3}[-\s.]?\d{2,3}[-\s.]?\d{2}[-\s.]?\d{2,3}\)?", t.strip()))
+
+
+H24 = "24 horas (de 9:00 a 9:00 del día siguiente)"
+
+
+def texto_horario(h1, m1, h2, m2):
+    if (h1, m1, h2, m2) == ("09", "00", "23", "59"):
+        return H24
+    if (h2, m2) == ("00", "00"):
+        return f"de {int(h1)}:{m1} a 24:00 (medianoche)"
+    return f"de {int(h1)}:{m1} a {int(h2)}:{m2}"
+
+
 def parsear(pdf_bytes, ndias, motivo=None):
-    """Devuelve {dia: {titular, direccion, telefono, horario}} o None si el formato no cuadra."""
+    """Devuelve {dia: [{titular, direccion, telefono, horario}, ...]} o None si el formato no cuadra.
+
+    El COF usa dos plantillas:
+    - Una columna: cada turno es una fila "1 mar | 09:00h a 23:59h | Lcdo... | (922-..)" con la dirección
+      debajo. A veces el día y el horario vienen en la misma línea, y en las zonas de 24 h hay filas
+      "2 mié 00:00h a 09:00h" que solo continúan de madrugada la guardia del día anterior.
+    - Dos columnas (La Orotava, Acentejo): cada día tiene una farmacia hasta medianoche (izquierda)
+      y otra de 24 horas (derecha), en varias páginas.
+    """
     def fallo(m):
         if motivo is not None:
             motivo.append(m)
         return None
 
     doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
-    ls = lineas(doc[0])
+    ls = lineas(doc)
     texto = " ".join(l["t"] for l in ls).upper()
     if "GUARDIA" not in texto:
         return fallo("sin cabecera de guardia")
-    # Cada turno empieza con una línea "Lcd..." en la columna central, a la altura de
-    # la etiqueta del día ("1 dom") y de su horario ("09:00h a 23:59h").
-    anclas = sorted([l for l in ls if 120 <= l["x"] < 450 and re.match(r"Lcd", l["t"])], key=lambda l: l["y"])
+    if "HASTA LAS 12H DE LA NOCHE" in texto and "24 HORAS" in texto:
+        return _dos_columnas(ls, ndias, fallo)
+    return _una_columna(ls, ndias, texto, fallo)
+
+
+def _una_columna(ls, ndias, texto, fallo):
+    dfs = re.search(r"D-F HASTA (\d{1,2}:\d{2})", texto)
     filas = []
-    for a in anclas:
-        et = [e for e in ls if e["x"] < 50 and abs(e["y"] - a["y"]) < 2.5 and re.fullmatch(r"\d{1,2} \S{3}", e["t"])]
-        hor = [h for h in ls if 45 <= h["x"] < 120 and abs(h["y"] - a["y"]) < 2.5]
-        if len(et) != 1 or len(hor) != 1:
-            return fallo(f"fila sin día/horario: {a['t'][:40]}")
-        mh = re.fullmatch(r"(\d{2}):(\d{2})h a (\d{2}):(\d{2})h", hor[0]["t"])
-        if not mh:
-            return fallo(f"horario raro: {hor[0]['t']}")
-        filas.append((int(et[0]["t"].split()[0]), a, mh.groups()))
+    for e in ls:
+        m = re.fullmatch(r"(\d{1,2}) (\S{3})(?: (.+))?", e["t"])
+        if e["x"] >= 50 or not m:
+            continue
+        hor = m.group(3)
+        if not hor:
+            h = [h for h in ls if 45 <= h["x"] < 120 and abs(h["y"] - e["y"]) < 2.5]
+            if len(h) != 1:
+                continue
+            hor = h[0]["t"]
+        if hor.startswith("00:00h"):
+            continue  # madrugada: sigue la guardia del día anterior
+        # Solo empieza un turno la fila que tiene teléfono a su altura.
+        tels = [l for l in ls if l["x"] >= 450 and abs(l["y"] - e["y"]) < 2.5 and limpiar_tel(l["t"])]
+        if not tels:
+            continue
+        if len(tels) != 1:
+            return fallo(f"día {m.group(1)}: {len(tels)} teléfonos")
+        mh = re.fullmatch(r"(\d{2}):(\d{2})h a (\d{2}):(\d{2})h", hor)
+        ml = re.fullmatch(r"L-S HASTA (\d{1,2}:\d{2})", hor)
+        if mh:
+            horario = texto_horario(*mh.groups())
+        elif ml:
+            horario = f"de lunes a sábado hasta las {ml.group(1)}" + (f"; domingos y festivos, hasta las {dfs.group(1)}" if dfs else "")
+        else:
+            return fallo(f"horario raro: {hor}")
+        filas.append((int(m.group(1)), e["y"], horario, limpiar_tel(tels[0]["t"])))
+    filas.sort(key=lambda f: f[1])
     dias = [f[0] for f in filas]
     if dias != list(range(1, ndias + 1)):
         return fallo(f"días {dias[:8]}... ({len(dias)})")
     turnos = {}
-    for i, (dia, a, (h1, m1, h2, m2)) in enumerate(filas):
-        y = a["y"]
-        y_fin = filas[i + 1][1]["y"] if i + 1 < len(filas) else y + 30
+    for i, (dia, y, horario, tel) in enumerate(filas):
+        y_fin = filas[i + 1][1] if i + 1 < len(filas) else y + 30
         bloque = sorted([l for l in ls if 120 <= l["x"] < 450 and y - 2.5 <= l["y"] < y_fin - 2.5], key=lambda l: l["y"])
-        tels = [l for l in ls if l["x"] >= 450 and abs(l["y"] - y) < 2.5 and limpiar_tel(l["t"])]
-        if len(bloque) < 2 or len(tels) != 1:
-            return fallo(f"día {dia}: bloque={len(bloque)} tels={len(tels)}")
-        horario = "24 horas (de 9:00 a 9:00 del día siguiente)" if (h1, m1, h2, m2) == ("09", "00", "23", "59") else f"de {int(h1)}:{m1} a {int(h2)}:{m2}"
-        turnos[dia] = {
-            "titular": bloque[0]["t"],
-            "direccion": " ".join(l["t"] for l in bloque[1:]),
-            "telefono": limpiar_tel(tels[0]["t"]),
-            "horario": horario,
-        }
+        if len(bloque) < 2 or abs(bloque[0]["y"] - y) >= 2.5:
+            return fallo(f"día {dia}: bloque={len(bloque)}")
+        turnos[dia] = [{"titular": bloque[0]["t"], "direccion": " ".join(l["t"] for l in bloque[1:]), "telefono": tel, "horario": horario}]
+    return turnos
+
+
+def _dos_columnas(ls, ndias, fallo):
+    turnos = {}
+    # La columna derecha (24 h) está desplazada ~407 puntos: se lee igual que la izquierda.
+    for col, desplaz, horario in (("izq", 0, None), ("der", 407, H24)):
+        cs = [dict(l, x=l["x"] - desplaz) for l in ls if (l["x"] < 420) == (col == "izq")]
+        etiquetas = sorted(
+            [e for e in cs if e["x"] < 60 and re.fullmatch(r"\d{1,2} [a-záéíóú]{4,}", e["t"])], key=lambda e: e["y"]
+        )
+        dias = [int(e["t"].split()[0]) for e in etiquetas]
+        if dias != list(range(1, ndias + 1)):
+            return fallo(f"{col}: días {dias[:8]}... ({len(dias)})")
+        for i, e in enumerate(etiquetas):
+            y_fin = etiquetas[i + 1]["y"] - 8 if i + 1 < len(etiquetas) and etiquetas[i + 1]["y"] - e["y"] < 5000 else e["y"] + 70
+            bloque = sorted([l for l in cs if 120 <= l["x"] < 420 and e["y"] - 8 <= l["y"] < y_fin], key=lambda l: l["y"])
+            tels = [l for l in bloque if es_tel(l["t"])]
+            texto = [l for l in bloque if not es_tel(l["t"])]
+            hor = [h for h in cs if h["x"] < 60 and e["y"] <= h["y"] < y_fin and re.search(r"09:00h a", h["t"])]
+            if len(tels) != 1 or not texto or len(hor) != 1:
+                return fallo(f"{col} día {dias[i]}: tels={len(tels)} texto={len(texto)} horario={len(hor)}")
+            mh = re.search(r"(\d{2}):(\d{2})h a (\d{2}):(\d{2})h$", hor[0]["t"])
+            if not mh:
+                return fallo(f"horario raro: {hor[0]['t']}")
+            y0 = texto[0]["y"]
+            titular = " ".join(l["t"] for l in texto if l["y"] - y0 < 15)
+            direccion = " ".join(l["t"] for l in texto if l["y"] - y0 >= 15)
+            if not direccion:
+                return fallo(f"{col} día {dias[i]}: sin dirección")
+            t = {"titular": titular, "direccion": direccion, "telefono": limpiar_tel(tels[0]["t"]), "horario": horario or texto_horario(*mh.groups())}
+            turnos.setdefault(dias[i], [])
+            # La de 24 horas primero: es la que está abierta de madrugada.
+            if col == "der":
+                turnos[dias[i]].insert(0, t)
+            else:
+                turnos[dias[i]].append(t)
     return turnos
 
 
