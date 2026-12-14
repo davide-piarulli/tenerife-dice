@@ -125,6 +125,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/servicios/supermercados-abiertos-festivos-tenerife/" className="hover:text-white">
+                  Abiertos en festivos
+                </Link>
+              </li>
+              <li>
                 <Link href="/servicios/carnaval-santa-cruz-tenerife-2027/" className="hover:text-white">
                   Carnaval 2027
                 </Link>

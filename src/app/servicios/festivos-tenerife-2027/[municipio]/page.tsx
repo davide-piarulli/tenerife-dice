@@ -18,6 +18,7 @@ import {
   rutaFestivosMunicipio,
 } from "@/lib/festivos";
 import { RUTA_CALENDARIO_ESCOLAR } from "@/lib/calendario-escolar";
+import { RUTA_APERTURA, aperturaMunicipioTxt } from "@/lib/apertura-comercial";
 import { rutaMunicipioGasolineras } from "@/lib/gasolineras";
 import { MUNICIPIOS, getMunicipiosConPagina, nombreCorto } from "@/lib/municipios";
 
@@ -78,6 +79,10 @@ export default async function FestivosMunicipioPage({ params }: { params: Promis
         total === festivos.length
           ? `${total}: los 12 festivos de toda Tenerife y las 2 fiestas locales del municipio.`
           : `${total} días distintos: los 12 festivos de toda Tenerife y 2 fiestas locales, pero una de ellas coincide con un festivo común.`,
+    },
+    {
+      q: `¿Abren las tiendas y supermercados en los festivos de ${nombre}?`,
+      a: aperturaMunicipioTxt(slug, nombre),
     },
   ];
 
@@ -190,6 +195,10 @@ export default async function FestivosMunicipioPage({ params }: { params: Promis
         <p>
           Si tienes hijos en el colegio, mira también el{" "}
           <Link href={RUTA_CALENDARIO_ESCOLAR}>calendario escolar 2026-2027</Link>, con las vacaciones y los días sin clase.
+        </p>
+        <p>
+          Los domingos y festivos en que pueden abrir los supermercados de toda la isla están en{" "}
+          <Link href={RUTA_APERTURA}>supermercados abiertos en festivos</Link>.
         </p>
         <p>
           También en {nombre}: <Link href={rutaMunicipioGasolineras(slug)}>gasolineras más baratas hoy</Link>

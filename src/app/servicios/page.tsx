@@ -15,6 +15,7 @@ import {
   Mountain,
   PartyPopper,
   Pill,
+  ShoppingCart,
   Umbrella,
   type LucideIcon,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import { getPlayas, resumir } from "@/lib/playas";
 import { getGasolineras, masBaratas, precioTxt } from "@/lib/gasolineras";
 import { MUNICIPIOS } from "@/lib/municipios";
 import { FESTIVOS_COMUNES, fechaLarga, hoyCanarias } from "@/lib/festivos";
+import { estadoDia, proximaApertura } from "@/lib/apertura-comercial";
 
 export const metadata: Metadata = {
   title: "Servicios útiles en Tenerife",
@@ -47,6 +49,7 @@ const ICONOS: Record<string, LucideIcon> = {
   "gasolineras-baratas-tenerife": Fuel,
   "festivos-tenerife-2027": CalendarCheck,
   "calendario-escolar-tenerife-2026-2027": GraduationCap,
+  "supermercados-abiertos-festivos-tenerife": ShoppingCart,
 };
 
 const PLANIFICA = [
@@ -94,6 +97,8 @@ export default async function ServiciosPage() {
   const resumen = resumir(await getPlayas());
   const hoy = hoyCanarias();
   const festivo = FESTIVOS_COMUNES.find((f) => f.fecha >= hoy);
+  const comercio = estadoDia(hoy);
+  const apertura = proximaApertura(hoy);
   const [gasolina] = masBaratas((await getGasolineras())?.gasolineras ?? [], "g95", 1);
 
   return (
@@ -166,6 +171,19 @@ export default async function ServiciosPage() {
             ) : (
               <span className="text-ink/80">Los festivos de cada municipio y los puentes del año.</span>
             )}
+          </TarjetaHoy>
+          <TarjetaHoy slug="supermercados-abiertos-festivos-tenerife" acento="bg-lime-100 text-lime-700">
+            <span className="font-semibold text-volcanic">
+              {comercio.tipo === "abre"
+                ? "Hoy pueden abrir todos los comercios"
+                : comercio.tipo === "cierra"
+                  ? "Hoy cierran los supermercados grandes"
+                  : "Hoy abren con horario normal"}
+            </span>
+            {apertura && apertura.fecha > hoy && (
+              <span className="mt-1 block text-ink/80">Próximo domingo o festivo con apertura: {fechaLarga(apertura.fecha)}</span>
+            )}
+            <span className="mt-2 block text-xs text-muted">Y las zonas turísticas que abren todos los días.</span>
           </TarjetaHoy>
         </div>
       </section>

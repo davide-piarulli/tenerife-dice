@@ -44,6 +44,14 @@ export const SERVICIOS: Servicio[] = [
       "Calendario escolar 2026-2027 en Tenerife y Canarias: vacaciones de Navidad (23 de diciembre al 8 de enero), Semana Santa, festivos sin clase en cada municipio y fin de curso por etapa, según el BOC.",
   },
   {
+    slug: "supermercados-abiertos-festivos-tenerife",
+    util: "Qué domingos y festivos abren los supermercados y dónde abren siempre.",
+    title: "Supermercados abiertos en domingos y festivos en Tenerife: calendario 2027",
+    short: "Abiertos en festivos",
+    description:
+      "¿Abren los supermercados el 25 de diciembre o el 1 de enero en Tenerife? Los domingos y festivos de apertura de 2027, las zonas turísticas donde las tiendas abren cualquier día y quién puede abrir siempre.",
+  },
+  {
     slug: "navidad-tenerife-2026",
     util: "Encendidos de luces, mercadillos, belenes y Reyes.",
     title: "Navidad 2026 en Tenerife: luces, mercadillos, belenes y Cabalgata de Reyes",
@@ -150,6 +158,12 @@ const REGLAS_SERVICIO: { slug: string; patron: RegExp; texto: string }[] = [
     slug: "gasolineras-baratas-tenerife",
     patron: /gasolineras?|\bgasolinas?\b|gasóleo|gasoil|\bdi[eé]sel\b|carburantes?|precios? del? (los )?combustibles?/i,
     texto: "Consulta las gasolineras más baratas de Tenerife hoy, con el precio en cada municipio.",
+  },
+  {
+    slug: "supermercados-abiertos-festivos-tenerife",
+    patron:
+      /qué abre|¿que abre|supermercados? abiert|centros? comerciales? abiert|abren (los )?(supermercados|centros comerciales|comercios|tiendas)|apertura comercial|domingos? de apertura|horarios? comercial/i,
+    texto: "Qué domingos y festivos pueden abrir los supermercados en Tenerife y dónde abren siempre.",
   },
   {
     slug: "navidad-tenerife-2026",

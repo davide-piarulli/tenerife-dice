@@ -29,6 +29,7 @@ for (const p of [
   "servicios/festivos-tenerife-2027/index.html",
   "servicios/festivos-tenerife-2027/la-laguna/index.html",
   "servicios/calendario-escolar-tenerife-2026-2027/index.html",
+  "servicios/supermercados-abiertos-festivos-tenerife/index.html",
 ]) {
   if (!existe(p)) errores.push(`Falta ${p}`);
 }
