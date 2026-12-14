@@ -46,6 +46,12 @@ export const MUNICIPIOS: Municipio[] = [
   { slug: "candelaria", nombre: "Candelaria", zona: "Este", patron: /candelaria|caletillas|igueste de candelaria/i },
 ];
 
+/** Name as people say it ("La Laguna" instead of "San Cristóbal de La Laguna"). */
+export function nombreCorto(slug: string): string {
+  if (slug === "la-laguna") return "La Laguna";
+  return MUNICIPIOS.find((m) => m.slug === slug)?.nombre ?? slug;
+}
+
 export const ZONAS: ZonaMunicipio[] = ["Área metropolitana", "Norte", "Sur", "Oeste", "Este"];
 
 /** Only municipalities with at least this many articles get a page (avoid thin pages). */

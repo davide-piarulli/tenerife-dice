@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bus,
+  CalendarCheck,
   CalendarDays,
   Car,
   CloudSun,
@@ -21,6 +22,7 @@ import { getServicio, SERVICIOS } from "@/lib/servicios";
 import { getPlayas, resumir } from "@/lib/playas";
 import { getGasolineras, masBaratas, precioTxt } from "@/lib/gasolineras";
 import { MUNICIPIOS } from "@/lib/municipios";
+import { FESTIVOS_COMUNES, fechaLarga, hoyCanarias } from "@/lib/festivos";
 
 export const metadata: Metadata = {
   title: "Servicios útiles en Tenerife",
@@ -42,6 +44,7 @@ const ICONOS: Record<string, LucideIcon> = {
   "empleo-publico-ayudas-tenerife": Briefcase,
   "farmacias-de-guardia-tenerife": Pill,
   "gasolineras-baratas-tenerife": Fuel,
+  "festivos-tenerife-2027": CalendarCheck,
 };
 
 const PLANIFICA = [
@@ -86,6 +89,8 @@ function TarjetaHoy({
 
 export default async function ServiciosPage() {
   const resumen = resumir(await getPlayas());
+  const hoy = hoyCanarias();
+  const festivo = FESTIVOS_COMUNES.find((f) => f.fecha >= hoy);
   const [gasolina] = masBaratas((await getGasolineras())?.gasolineras ?? [], "g95", 1);
 
   return (
@@ -144,6 +149,19 @@ export default async function ServiciosPage() {
               </>
             ) : (
               <span className="text-ink/80">El precio de la gasolina y el diésel en cada gasolinera de la isla.</span>
+            )}
+          </TarjetaHoy>
+          <TarjetaHoy slug="festivos-tenerife-2027" acento="bg-violet-100 text-violet-700">
+            {festivo ? (
+              <>
+                <span className="font-semibold text-volcanic">
+                  {hoy < "2027-01-01" ? "Primer festivo de 2027" : "Próximo festivo"}: {fechaLarga(festivo.fecha)}
+                </span>
+                <span className="mt-1 block text-ink/80">{festivo.nombre}</span>
+                <span className="mt-2 block text-xs text-muted">Y las fiestas locales de cada municipio.</span>
+              </>
+            ) : (
+              <span className="text-ink/80">Los festivos de cada municipio y los puentes del año.</span>
             )}
           </TarjetaHoy>
         </div>

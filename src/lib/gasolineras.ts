@@ -1,5 +1,5 @@
 import { SITE } from "@/lib/constants";
-import { MUNICIPIOS, type Municipio } from "@/lib/municipios";
+import { MUNICIPIOS, nombreCorto, type Municipio } from "@/lib/municipios";
 
 // Fuel prices at every petrol station in Tenerife, from the Ministry's open-data service (free reuse citing the source).
 // Fetched at build time; the site rebuilds on every publication and twice a day on a schedule, so prices stay fresh.
@@ -189,10 +189,7 @@ export function getGasolineras(): Promise<DatosCarburantes | null> {
 export const rutaMunicipioGasolineras = (slug: string) => `${RUTA_GASOLINERAS}${slug}/`;
 
 /** The name people search for ("La Laguna", not "San Cristóbal de La Laguna"). */
-export function nombreCorto(slug: string): string {
-  if (slug === "la-laguna") return "La Laguna";
-  return MUNICIPIOS.find((m) => m.slug === slug)?.nombre ?? slug;
-}
+export { nombreCorto };
 
 export function precioTxt(p: number | undefined): string {
   return p === undefined ? "—" : `${p.toLocaleString("es-ES", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €`;

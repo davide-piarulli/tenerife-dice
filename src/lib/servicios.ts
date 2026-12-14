@@ -28,6 +28,14 @@ export const SERVICIOS: Servicio[] = [
       "Las gasolineras más baratas de Tenerife hoy, municipio a municipio: precio de la gasolina 95, la 98 y el diésel en cada estación, con dirección y horario, según los datos oficiales del Ministerio.",
   },
   {
+    slug: "festivos-tenerife-2027",
+    util: "Los 14 festivos de cada municipio, puentes y calendario laboral.",
+    title: "Festivos 2027 en Tenerife: calendario laboral, fiestas locales y puentes",
+    short: "Festivos 2027",
+    description:
+      "Calendario laboral 2027 de Tenerife: los 12 festivos de toda la isla, las 2 fiestas locales de cada uno de los 31 municipios y los puentes del año, según el Boletín Oficial de Canarias.",
+  },
+  {
     slug: "navidad-tenerife-2026",
     util: "Encendidos de luces, mercadillos, belenes y Reyes.",
     title: "Navidad 2026 en Tenerife: luces, mercadillos, belenes y Cabalgata de Reyes",
@@ -149,6 +157,11 @@ const REGLAS_SERVICIO: { slug: string; patron: RegExp; texto: string }[] = [
     slug: "carnaval-santa-cruz-tenerife-2027",
     patron: /carnaval|murgas?\b|comparsas?\b|reina del carnaval/i,
     texto: "Fechas, programa y entradas del Carnaval de Santa Cruz de Tenerife 2027.",
+  },
+  {
+    slug: "festivos-tenerife-2027",
+    patron: /\bfestivos?\b|calendario laboral|fiestas? locales?|d[ií]as? inh[aá]bil|\bpuente (festivo|de diciembre|de la constituci[oó]n|del pilar|de mayo|de reyes)/i,
+    texto: "Consulta los festivos de 2027 en tu municipio de Tenerife y los puentes del año.",
   },
   {
     slug: "guaguas-aeropuertos-tenerife",

@@ -26,6 +26,8 @@ for (const p of [
   "servicios/farmacias-de-guardia-tenerife/index.html",
   "servicios/gasolineras-baratas-tenerife/index.html",
   "servicios/gasolineras-baratas-tenerife/la-laguna/index.html",
+  "servicios/festivos-tenerife-2027/index.html",
+  "servicios/festivos-tenerife-2027/la-laguna/index.html",
 ]) {
   if (!existe(p)) errores.push(`Falta ${p}`);
 }
