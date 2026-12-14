@@ -13,7 +13,10 @@ export const MINISTERIO = {
   geoportal: "https://geoportalgasolineras.es/",
 };
 
+// The Ministry does not answer GitHub's US build machines, so the build goes first through an n8n proxy hosted in
+// Europe (workflow "Tenerife Dice - Precios Carburantes (proxy)", which returns the Ministry's JSON unchanged).
 const FUENTES = [
+  "https://n8n.manistudio.es/webhook/td-carburantes-38",
   "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/38",
   "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/38",
 ];
@@ -150,7 +153,7 @@ async function delMinisterio(): Promise<DatosCarburantes | null> {
     try {
       const res = await fetch(url, {
         headers: { Accept: "application/json", "User-Agent": "TenerifeDiceBot/1.0 (https://tenerifedice.com)" },
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(60000),
       });
       if (!res.ok) continue;
       const d = (await res.json()) as { Fecha?: string; ListaEESSPrecio?: EstacionMinisterio[] };
