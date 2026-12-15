@@ -8,6 +8,7 @@ import {
   Car,
   CloudSun,
   Briefcase,
+  Crown,
   Compass,
   Fuel,
   Gift,
@@ -50,10 +51,12 @@ const ICONOS: Record<string, LucideIcon> = {
   "festivos-tenerife-2027": CalendarCheck,
   "calendario-escolar-tenerife-2026-2027": GraduationCap,
   "supermercados-abiertos-festivos-tenerife": ShoppingCart,
+  "cabalgatas-reyes-tenerife-2027": Crown,
 };
 
 const PLANIFICA = [
   "calendario-escolar-tenerife-2026-2027",
+  "cabalgatas-reyes-tenerife-2027",
   "navidad-tenerife-2026",
   "que-hacer-fin-de-semana-tenerife",
   "permiso-subir-teide",

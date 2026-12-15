@@ -24,11 +24,11 @@ const CALENDARIO: Cita[] = [
   { fecha: "Sábado 28 de noviembre", iso: "2026-11-28", evento: "La Noche en Blanco: mercado, teatro de calle, pasacalles y concierto de M-Clan", lugar: "Casco histórico de La Laguna" },
   { fecha: "Del 5 de diciembre al 5 de enero", iso: "2026-12-05", evento: "Belén de la Fundación CajaCanarias (entrada gratuita)", lugar: "Espacio Cultural CajaCanarias, plaza del Patriotismo, Santa Cruz" },
   { fecha: "Martes 8 de diciembre", iso: "2026-12-08", evento: "Festivo: Inmaculada Concepción", lugar: "Toda Canarias" },
-  { fecha: "Jueves 24 de diciembre", iso: "2026-12-24", evento: "Primera Cabalgata de Papá Noel", lugar: "Santa Cruz de Tenerife" },
+  { fecha: "Martes 22 de diciembre, 18.30", iso: "2026-12-22", evento: "Primera Cabalgata de Papá Noel, del parque García Sanabria hacia la plaza de España", lugar: "Santa Cruz de Tenerife" },
   { fecha: "Viernes 25 de diciembre", iso: "2026-12-25", evento: "Festivo: Navidad", lugar: "Toda Canarias" },
   { fecha: "Del 26 de diciembre al 3 de enero", iso: "2026-12-26", evento: "Musical «El fantasma de la ópera»", lugar: "Auditorio de Tenerife Adán Martín" },
   { fecha: "Viernes 1 de enero", iso: "2027-01-01", evento: "Festivo: Año Nuevo", lugar: "Toda Canarias" },
-  { fecha: "Martes 5 de enero", iso: "2027-01-05", evento: "Cabalgata de Reyes", lugar: "Santa Cruz de Tenerife", destacado: true },
+  { fecha: "Martes 5 de enero, 19.00", iso: "2027-01-05", evento: "Cabalgata de Reyes, desde la avenida de Bélgica hasta la plaza de La Candelaria", lugar: "Santa Cruz de Tenerife", destacado: true },
   { fecha: "Miércoles 6 de enero", iso: "2027-01-06", evento: "Festivo: Día de Reyes", lugar: "Toda Canarias" },
 ];
 
@@ -52,7 +52,7 @@ const FAQ = [
   },
   {
     q: "¿Cuándo es la Cabalgata de Reyes 2027 en Santa Cruz?",
-    a: "El martes 5 de enero de 2027. El horario y el recorrido los publica el Ayuntamiento unos días antes.",
+    a: "El martes 5 de enero de 2027 a las 19.00, desde la avenida de Bélgica hasta la plaza de La Candelaria. Antes, a las 17.00, los Reyes son recibidos en el estadio Heliodoro Rodríguez López. Los horarios del resto de municipios están en la página de cabalgatas de Reyes 2027.",
   },
   {
     q: "¿Qué días son festivos en Navidad en Tenerife?",
@@ -104,7 +104,7 @@ export default async function NavidadPage() {
         cada municipio y los planes para estas fiestas.
       </p>
       <p className="mt-2 text-sm text-muted">
-        Información revisada el 16 de noviembre de 2026. La iremos ampliando a medida que los ayuntamientos presenten
+        Información revisada el 15 de diciembre de 2026. La iremos ampliando a medida que los ayuntamientos presenten
         sus programas.
       </p>
 
@@ -162,9 +162,10 @@ export default async function NavidadPage() {
         <p>
           La capital estrena este año más de 600 puntos de luz repartidos por los cinco distritos, unos 200 más que en
           2025. El gran árbol vuelve al lago de la plaza de España, y la recién reformada calle de La Rosa tendrá una
-          decoración de temática espacial, con planetas y estrellas. Como novedad, el <strong>24 de diciembre</strong>{" "}
+          decoración de temática espacial, con planetas y estrellas. Como novedad, el <strong>22 de diciembre</strong>{" "}
           se celebra por primera vez una Cabalgata de Papá Noel, y el <strong>5 de enero</strong> llega la Cabalgata de
-          Reyes.
+          Reyes. Horarios y recorridos de todos los municipios en{" "}
+          <Link href="/servicios/cabalgatas-reyes-tenerife-2027/">cabalgatas de Reyes 2027 en Tenerife</Link>.
         </p>
         <p>
           Para los más pequeños, el distrito de Anaga ofrece hasta el 4 de diciembre talleres gratuitos de manualidades

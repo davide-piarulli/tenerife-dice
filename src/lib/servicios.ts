@@ -52,6 +52,14 @@ export const SERVICIOS: Servicio[] = [
       "¿Abren los supermercados el 25 de diciembre o el 1 de enero en Tenerife? Los domingos y festivos de apertura de 2027, las zonas turísticas donde las tiendas abren cualquier día y quién puede abrir siempre.",
   },
   {
+    slug: "cabalgatas-reyes-tenerife-2027",
+    util: "A qué hora y por dónde pasan los Reyes Magos en cada municipio.",
+    title: "Cabalgatas de Reyes 2027 en Tenerife: horarios y recorridos por municipio",
+    short: "Cabalgatas de Reyes",
+    description:
+      "Horario y recorrido de la Cabalgata de Reyes del 5 de enero de 2027 en cada municipio de Tenerife: Santa Cruz, La Laguna, Puerto de la Cruz, Adeje y el resto, con los pajes, campamentos y recogida de cartas.",
+  },
+  {
     slug: "navidad-tenerife-2026",
     util: "Encendidos de luces, mercadillos, belenes y Reyes.",
     title: "Navidad 2026 en Tenerife: luces, mercadillos, belenes y Cabalgata de Reyes",
@@ -164,6 +172,11 @@ const REGLAS_SERVICIO: { slug: string; patron: RegExp; texto: string }[] = [
     patron:
       /qué abre|¿que abre|supermercados? abiert|centros? comerciales? abiert|abren (los )?(supermercados|centros comerciales|comercios|tiendas)|apertura comercial|domingos? de apertura|horarios? comercial/i,
     texto: "Qué domingos y festivos pueden abrir los supermercados en Tenerife y dónde abren siempre.",
+  },
+  {
+    slug: "cabalgatas-reyes-tenerife-2027",
+    patron: /cabalgatas? de (los )?reyes|reyes magos|campamento real|pajes? reales?|noche de reyes/i,
+    texto: "Horario y recorrido de la Cabalgata de Reyes 2027 en cada municipio de Tenerife.",
   },
   {
     slug: "navidad-tenerife-2026",

@@ -130,6 +130,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/servicios/cabalgatas-reyes-tenerife-2027/" className="hover:text-white">
+                  Cabalgatas de Reyes
+                </Link>
+              </li>
+              <li>
                 <Link href="/servicios/carnaval-santa-cruz-tenerife-2027/" className="hover:text-white">
                   Carnaval 2027
                 </Link>
