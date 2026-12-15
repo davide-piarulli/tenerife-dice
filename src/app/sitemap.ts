@@ -8,6 +8,7 @@ import { AREAS, ZONAS, rutaZona } from "@/lib/farmacias";
 import { MUNICIPIOS } from "@/lib/municipios";
 import { rutaMunicipioGasolineras } from "@/lib/gasolineras";
 import { rutaFestivosMunicipio } from "@/lib/festivos";
+import { municipiosConPaginaReyes, rutaCabalgataMunicipio } from "@/lib/cabalgatas";
 
 export const dynamic = "force-static";
 
@@ -36,6 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...MUNICIPIOS.map((m) => ({
       url: `${SITE.url}${rutaFestivosMunicipio(m.slug)}`,
       changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    ...municipiosConPaginaReyes().map((slug) => ({
+      url: `${SITE.url}${rutaCabalgataMunicipio(slug)}`,
+      changeFrequency: "daily" as const,
       priority: 0.7,
     })),
     ...AUTORES.map((a) => ({ url: `${SITE.url}/autor/${a.slug}/`, changeFrequency: "weekly" as const, priority: 0.4 })),
