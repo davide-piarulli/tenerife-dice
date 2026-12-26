@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: deploy
@@ -63,11 +64,16 @@ jobs:
           single-commit: true
 
       - name: Notify IndexNow (Bing / Copilot / ChatGPT search)
-        if: github.event_name == 'push'
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Compare with the last successful deploy, not the previous push: each article arrives as several
+          # commits in a row and the builds in between are cancelled, so their changes were never notified.
+          BEFORE=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE="${{ github.event.before }}"
           sleep 60  # let Hostinger pull the new files so the key file is reachable
-          node scripts/indexnow.mjs "${{ github.event.before }}" "${{ github.sha }}"
+          node scripts/indexnow.mjs "$BEFORE" "${{ github.sha }}"
 
       - name: Alert on failure (Telegram via n8n)
         if: failure()
